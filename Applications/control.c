@@ -2,16 +2,17 @@
 uint8_t Command[5];
 void Command_Control(void)
 {
-    uint8_t Motor, motion, dir;
-    uint16_t pulses;
+    //uint8_t Motor, motion, dir;
+    //uint16_t pulses;
     uint16_t vstart = 200, vmax = 3200, vacc = 100;
     uint8_t flag = Serial2_GetRxData(); // 读取串口状态
     static int nx = 0, ny = 0;
+    int dx = 0, dy = 0;
     switch (flag)
     {
     case 0x01:
         Serial2_GetRxPacket(Command, 3);
-        int dx = 0, dy = 0;
+        //int dx = 0, dy = 0;
         dx = Command[0] - nx;
         dy = Command[2] - ny;
         nx = Command[0];
@@ -20,26 +21,26 @@ void Command_Control(void)
         // OLED_ShowNum(2, 1, ny, 2);
         if (dx < 0)
         {
-            Motor_Set(3, 2, 1, 40 * (-dx), vstart, vmax, vacc); // 转15°
+            Motor_Set(3, 2, GPIO_PIN_SET, 40 * (-dx), vstart, vmax, vacc); // 转15°
         }
         else if (dx > 0)
         {
-            Motor_Set(3, 2, 0, 40 * (dx), vstart, vmax, vacc); // 转15°
+            Motor_Set(3, 2, GPIO_PIN_RESET, 40 * (dx), vstart, vmax, vacc); // 转15°
         }
         if (dy < 0)
         {
-            Motor_Set(2, 2, 1, 1200 * (-dy), vstart, vmax, vacc);
+            Motor_Set(2, 2, GPIO_PIN_SET, 1200 * (-dy), vstart, vmax, vacc);
         }
         else if (dy > 0)
         {
-            Motor_Set(2, 2, 1, 1200 * (dy), vstart, vmax, vacc);
+            Motor_Set(2, 2, GPIO_PIN_SET, 1200 * (dy), vstart, vmax, vacc);
         }
-        Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 针管向下
+        Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 针管向下
         HAL_Delay(1000);
-        led_control(1, 1);
+        led_control(1, GPIO_PIN_SET);
         HAL_Delay(400);
-        led_control(1, 0);
-        Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 针管向上
+        led_control(1, GPIO_PIN_RESET);
+        Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 针管向上
         HAL_Delay(1000);
         Serial2_SendByte(0xAC);
         break;
@@ -62,26 +63,26 @@ void Command_Control(void)
     case 0x02:
     {
         for (int j = 0; j < 2; j++)
-        {
+        {   
             for (int i = 0; i < 40; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 针管向下
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 针管向下
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 针管向上
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 针管向上
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x28, vstart, vmax, vacc); // 逆时针转9°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x28, vstart, vmax, vacc); // 逆时针转9°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x500, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x500, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     case 0x03:
@@ -90,23 +91,23 @@ void Command_Control(void)
         {
             for (int i = 0; i < 30; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x32, vstart, vmax, vacc); // 转12°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x32, vstart, vmax, vacc); // 转12°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x500, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x500, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     case 0x04:
@@ -115,23 +116,23 @@ void Command_Control(void)
         {
             for (int i = 0; i < 24; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x40, vstart, vmax, vacc); // 转15°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x40, vstart, vmax, vacc); // 转15°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x500, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x500, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     case 0x05:
@@ -140,23 +141,23 @@ void Command_Control(void)
         {
             for (int i = 0; i < 20; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x50, vstart, vmax, vacc); // 转18°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x50, vstart, vmax, vacc); // 转18°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x500, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x500, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     case 0x06:
@@ -165,23 +166,23 @@ void Command_Control(void)
         {
             for (int i = 0; i < 40; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(2, 2, 1, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x28, vstart, vmax, vacc); // 转3°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x28, vstart, vmax, vacc); // 转3°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x400, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x400, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     case 0x07:
@@ -190,23 +191,23 @@ void Command_Control(void)
         {
             for (int i = 0; i < 30; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x32, vstart, vmax, vacc); // 转4°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x32, vstart, vmax, vacc); // 转4°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x400, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x400, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     case 0x08:
@@ -215,23 +216,23 @@ void Command_Control(void)
         {
             for (int i = 0; i < 24; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x40, vstart, vmax, vacc); // 转5°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x40, vstart, vmax, vacc); // 转5°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x400, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x400, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     case 0x09:
@@ -240,23 +241,23 @@ void Command_Control(void)
         {
             for (int i = 0; i < 20; i++)
             {
-                Motor_Set(1, 2, 0, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                Motor_Set(1, 2, GPIO_PIN_RESET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                led_control(1, 1);
+                led_control(1, GPIO_PIN_SET);
                 HAL_Delay(400);
-                led_control(1, 0);
-                Motor_Set(1, 2, 1, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
+                led_control(1, GPIO_PIN_RESET);
+                Motor_Set(1, 2, GPIO_PIN_SET, 0x29a, vstart, vmax, vacc); // 根据输入参数设置电机运动
                 HAL_Delay(1000);
-                Motor_Set(3, 2, 1, 0x50, vstart, vmax, vacc); // 转6°
+                Motor_Set(3, 2, GPIO_PIN_SET, 0x50, vstart, vmax, vacc); // 转6°
                 HAL_Delay(1000);
             }
             if (j < 1)
             {
-                Motor_Set(2, 2, 1, 0x400, vstart, vmax, vacc); // 向前5mm
+                Motor_Set(2, 2, GPIO_PIN_SET, 0x400, vstart, vmax, vacc); // 向前5mm
                 HAL_Delay(2000);
             }
         }
-        Motor_Set(2, 2, 1, 0x1000, vstart, vmax, vacc); // 向后10mm
+        Motor_Set(2, 2, GPIO_PIN_SET, 0x1000, vstart, vmax, vacc); // 向后10mm
         break;
     }
     default: // 错误数据不处理

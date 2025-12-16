@@ -111,7 +111,7 @@ int main(void)
   //  Motor_Set(2, 1, 1, 1600, 200, 3200, 100);
   //  Motor_Set(3, 1, 1, 1600, 200, 3200, 100);
 
-  while (1) 
+  while (1)
   {
     /* USER CODE END WHILE */
 

@@ -3,22 +3,22 @@
 #include "tim.h"
 #include "include.h"
 /*
-	普��定时器实现us延时
+	普通定时器实现us延时
 */
 void user_delaynus_tim(uint32_t nus)
 {
 
 	uint16_t differ = 0xffff - nus - 5;
-	// 设置定时噄1�72的技术初始��1�7
+	// 设置定时器2的技术初始值
 	__HAL_TIM_SetCounter(&htim13, differ);
-	// 弢�启定时器
+	// 开启定时器
 	HAL_TIM_Base_Start(&htim13);
 
 	while (differ < 0xffff - 5)
 	{
 		differ = __HAL_TIM_GetCounter(&htim13);
 	};
-	// 关闭定时噄1�7
+	// 关闭定时器
 	HAL_TIM_Base_Stop(&htim13);
 }
 
@@ -84,7 +84,7 @@ void OLED_I2C_SendByte(uint8_t Byte)
 		OLED_W_SCL(0);
 		user_delaynus_tim(2);
 	}
-	OLED_W_SCL(1); // �����һ��ʱ�ӣ�������Ӧ���źￄ1�7
+	OLED_W_SCL(1); // �����һ��ʱ�ӣ�������Ӧ���ź�
 	user_delaynus_tim(2);
 	OLED_W_SCL(0);
 	user_delaynus_tim(2);
@@ -92,7 +92,7 @@ void OLED_I2C_SendByte(uint8_t Byte)
 
 /**
  * @brief  OLEDд����
- * @param  Command Ҫд������ￄ1�7
+ * @param  Command Ҫд�������
  * @retval ��
  */
 void OLED_WriteCommand(uint8_t Command)
@@ -106,7 +106,7 @@ void OLED_WriteCommand(uint8_t Command)
 
 /**
  * @brief  OLEDд����
- * @param  Data Ҫд������ￄ1�7
+ * @param  Data Ҫд�������
  * @retval ��
  */
 void OLED_WriteData(uint8_t Data)
@@ -119,9 +119,9 @@ void OLED_WriteData(uint8_t Data)
 }
 
 /**
- * @brief  OLED���ù��λ�ￄ1�7
- * @param  Y �����Ͻ�Ϊԭ�㣬���·�������꣬��Χ�ￄ1�70~7
- * @param  X �����Ͻ�Ϊԭ�㣬���ҷ�������꣬��Χ�ￄ1�70~127
+ * @brief  OLED���ù��λ��
+ * @param  Y �����Ͻ�Ϊԭ�㣬���·�������꣬��Χ��0~7
+ * @param  X �����Ͻ�Ϊԭ�㣬���ҷ�������꣬��Χ��0~127
  * @retval ��
  */
 void OLED_SetCursor(uint8_t Y, uint8_t X)
@@ -159,12 +159,12 @@ void OLED_Clear(void)
 void OLED_ShowChar(uint8_t Line, uint8_t Column, char Char)
 {
 	uint8_t i;
-	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8); // ���ù��λ�����ϰ벿�ￄ1�7
+	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8); // ���ù��λ�����ϰ벿��
 	for (i = 0; i < 8; i++)
 	{
 		OLED_WriteData(OLED_F8x16[Char - ' '][i]); // ��ʾ�ϰ벿������
 	}
-	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8); // ���ù��λ�����°벿�ￄ1�7
+	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8); // ���ù��λ�����°벿��
 	for (i = 0; i < 8; i++)
 	{
 		OLED_WriteData(OLED_F8x16[Char - ' '][i + 8]); // ��ʾ�°벿������
@@ -358,7 +358,7 @@ void OLED_Init(void)
 	OLED_WriteCommand(0x81); // ���öԱȶȿ���
 	OLED_WriteCommand(0xCF);
 
-	OLED_WriteCommand(0xD9); // ����Ԥ������ￄ1�7
+	OLED_WriteCommand(0xD9); // ����Ԥ�������
 	OLED_WriteCommand(0xF1);
 
 	OLED_WriteCommand(0xDB); // ����VCOMHȡ��ѡ�񼶱�
