@@ -14,8 +14,6 @@
 | 电机驱动 | TMC2209 ×3 | 静音步进电机驱动，UART 配置 |
 | 显示 | OLED (I2C) | 0.96 寸 OLED 显示屏 |
 | 通信 | USART2 (DMA) | 上位机串口指令通信 |
-| 输入 | GPIO 按键 ×2 | KEY1 (PC0), KEY2 (PC1) |
-| 输出 | LED ×2 | 点胶阀/状态指示 |
 
 ### 三轴运动结构
 
@@ -114,12 +112,6 @@ v_start │   ╱             ╲
 - **代码生成**: STM32CubeMX
 - **HAL 库**: STM32F4 HAL Driver
 - **编译器**: ARM Compiler V5/V6
-
-## 构建与烧录
-
-1. 使用 STM32CubeMX 打开 `Dispensingmachine.ioc` 生成初始化代码
-2. 用 Keil MDK 打开 `MDK-ARM/` 下的工程文件
-3. 编译后通过 ST-Link / J-Link 烧录到开发板
 
 ## 许可证
 
